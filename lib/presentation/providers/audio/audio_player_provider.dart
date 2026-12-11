@@ -2,6 +2,7 @@
 
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 import 'package:varadvani/domain/entities/audio/audio_entity.dart';
 
 class AudioPlayerState {
@@ -59,6 +60,16 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
       }
     });
 
+    // 2. Sync state when user taps Next/Previous from the phone's notification bar
+    _player.currentIndexStream.listen((index) {
+      if (index != null && index >= 0 && index < state.playlist.length) {
+        state = state.copyWith(
+          currentIndex: index,
+          currentAudio: state.playlist[index],
+        );
+      }
+    });
+
     _player.playerStateStream.listen((playerState) {
       state = state.copyWith(
         isPlaying: playerState.playing,
@@ -67,17 +78,12 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
             playerState.processingState == ProcessingState.buffering,
       );
 
-      // Auto play next track when current one finishes
-      if (playerState.processingState == ProcessingState.completed) {
-        if (state.hasNext) {
-          playNext();
-        } else {
-          _player.seek(Duration.zero);
-          _player.pause();
-        }
+      // Reset to start if the entire playlist finishes
+      if (playerState.processingState == ProcessingState.completed &&
+          !state.hasNext) {
+        _player.seek(Duration.zero, index: 0);
+        _player.pause();
       }
-
-      _player.sequenceStateStream.listen((_) {});
     });
   }
 
@@ -85,16 +91,34 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
 
   Future<void> playAudio(AudioEntity audio, List<AudioEntity> playlist) async {
     final index = playlist.indexWhere((a) => a.file == audio.file);
+    final validIndex = index >= 0 ? index : 0;
 
     state = state.copyWith(
       currentAudio: audio,
       playlist: playlist,
-      currentIndex: index,
+      currentIndex: validIndex,
       isLoading: true,
     );
 
     try {
-      await _player.setUrl(audio.file);
+      // 3. Map your playlist into AudioSources with MediaItem tags
+      final sources = playlist.map((item) {
+        return AudioSource.uri(
+          Uri.parse(item.file),
+          tag: MediaItem(
+            // Must be unique per track (using item.file or item.id)
+            id: item.file,
+            title: item.title,
+            artist: item.description,
+            artUri: item.thumbnail.isNotEmpty
+                ? Uri.parse(item.thumbnail)
+                : null,
+          ),
+        );
+      }).toList();
+
+      // 4. Load the playlist starting at the selected track
+      await _player.setAudioSources(sources, initialIndex: validIndex);
       await _player.play();
     } catch (e) {
       state = state.copyWith(isLoading: false);
@@ -130,16 +154,17 @@ class AudioPlayerNotifier extends StateNotifier<AudioPlayerState> {
     await _player.play();
   }
 
+  // 5. Use native seekToNext / seekToPrevious so UI and notification stay in sync
   Future<void> playNext() async {
     if (!state.hasNext) return;
-    final nextAudio = state.playlist[state.currentIndex + 1];
-    await playAudio(nextAudio, state.playlist);
+    await _player.seekToNext();
+    await _player.play();
   }
 
   Future<void> playPrevious() async {
     if (!state.hasPrevious) return;
-    final prevAudio = state.playlist[state.currentIndex - 1];
-    await playAudio(prevAudio, state.playlist);
+    await _player.seekToPrevious();
+    await _player.play();
   }
 
   Future<void> stop() async {

@@ -1,17 +1,15 @@
 import 'package:feature_discovery/feature_discovery.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:varadvani/core/constants/app_constants.dart';
-import 'package:varadvani/core/network/dio_client.dart';
-import 'package:varadvani/core/service/storage_service.dart';
 import 'package:varadvani/l10n/app_localizations.dart';
 import 'package:varadvani/localization/locale_manager.dart';
 import 'package:varadvani/core/routes/app_routes.dart';
 import 'package:varadvani/theme/app_theme.dart';
 import 'package:varadvani/theme/theme_provider.dart';
 
-//final ThemeManager themeManager = ThemeManager();
 GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final LocaleManager localeManager = LocaleManager();
 void main() async {
@@ -20,6 +18,13 @@ void main() async {
   await Hive.initFlutter();
   await Hive.openBox(AppConstants.authBox);
   await Hive.openBox(AppConstants.settingsBox);
+
+  await JustAudioBackground.init(
+    androidNotificationChannelId: 'com.santkavidasganu.varadvani.channel.audio',
+    androidNotificationChannelName: 'Audio playback',
+    androidNotificationOngoing: true,
+    androidNotificationIcon: 'drawable/ic_notification',
+  );
 
   runApp(ProviderScope(child: const MyApp()));
 }
@@ -52,16 +57,7 @@ class _MyAppState extends ConsumerState<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    final storageService = ref.read(storageServiceProvider);
     final themeMode = ref.watch(themeModeProvider);
-    final token = storageService.getAccessToken();
-    final isLoggedIn = token != null && token.toString().isNotEmpty;
-
-    if (isLoggedIn) ref.read(dioClientProvider).setAuthToken(token);
-
-    final initialRoute = isLoggedIn
-        ? AppRoutes.mainScreen
-        : AppRoutes.signInScreen;
 
     return FeatureDiscovery(
       child: MaterialApp(
@@ -77,9 +73,8 @@ class _MyAppState extends ConsumerState<MyApp> {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         onGenerateRoute: AppRoutes.generateRoute,
-        initialRoute: initialRoute,
+        initialRoute: AppRoutes.splashScreen,
         navigatorKey: navigatorKey,
-        //home: const MyHomePage(title: 'Varadvani'),
       ),
     );
   }

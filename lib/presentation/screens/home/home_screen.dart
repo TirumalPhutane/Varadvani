@@ -1,9 +1,11 @@
+import 'package:feature_discovery/feature_discovery.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:marquee/marquee.dart';
 import 'package:varadvani/core/extensions/extension.dart';
+import 'package:varadvani/core/helper/guide_ids.dart';
 import 'package:varadvani/core/helper/helper.dart';
 import 'package:varadvani/presentation/providers/home/get_quote_provider.dart';
 import 'package:varadvani/presentation/widgets/widget_helper.dart';
@@ -18,23 +20,45 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  String quote = '';
+  String first = '';
+  String rest = '';
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        ref
+    final currentState = ref.read(getQuoteProvider);
+    if (currentState.data != null) {
+      quote = currentState.data!.data.quote;
+      final (firstValue, restValue) = quote.splitFirstGrapheme();
+      first = firstValue;
+      rest = restValue;
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        await ref
             .read(getQuoteProvider.notifier)
             .getQuote(DateFormat('EEEE').format(DateTime.now()).toLowerCase());
-      }
-    });
+
+        if (!mounted) return;
+
+        // Wait one more frame so the loader is replaced by the real content
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            FeatureDiscovery.discoverFeatures(context, GuideIds.all);
+          }
+        });
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final quoteState = ref.watch(getQuoteProvider);
-    final quote = quoteState.data?.data.quote ?? '';
-    final (first, rest) = quote.splitFirstGrapheme();
+    quote = quoteState.data?.data.quote ?? '';
+    final (firstValue, restValue) = quote.splitFirstGrapheme();
+    first = firstValue;
+    rest = restValue;
 
     return quoteState.isLoading
         ? Center(child: WidgetHelper.buildLoader())

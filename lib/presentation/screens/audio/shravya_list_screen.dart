@@ -40,11 +40,11 @@ class _ShravyaListScreenState extends ConsumerState<ShravyaListScreen> {
 
     return Scaffold(
       appBar: CustomAppBar(title: widget.shravyaData.subCategory),
-      body: shravyaListState.isLoading
-          ? Center(child: WidgetHelper.buildLoader())
-          : Column(
-              children: [
-                Expanded(
+      body: Column(
+        children: [
+          shravyaListState.isLoading
+              ? Expanded(child: Center(child: WidgetHelper.buildLoader()))
+              : Expanded(
                   child: Padding(
                     padding: const EdgeInsets.only(left: 20, right: 20, top: 5),
                     child: Column(
@@ -62,7 +62,6 @@ class _ShravyaListScreenState extends ConsumerState<ShravyaListScreen> {
                         ),
                         Expanded(
                           child: ListView.builder(
-                            //physics: NeverScrollableScrollPhysics(),
                             itemCount: shravyaListState.data!.data.length,
                             itemBuilder: (context, index) {
                               final audio = shravyaListState.data!.data.reversed
@@ -79,9 +78,9 @@ class _ShravyaListScreenState extends ConsumerState<ShravyaListScreen> {
                     ),
                   ),
                 ),
-                const MiniPlayerBar(),
-              ],
-            ),
+          const MiniPlayerBar(),
+        ],
+      ),
     );
   }
 

@@ -50,6 +50,7 @@ import 'package:varadvani/presentation/main_screen.dart';
 import 'package:varadvani/presentation/screens/other/change_theme_screen.dart';
 import 'package:varadvani/presentation/screens/other/objectives_screen.dart';
 import 'package:varadvani/presentation/screens/auth/sign_up_screen.dart';
+import 'package:varadvani/presentation/screens/splash_screen.dart';
 
 class AppRoutes {
   ///Home Screen
@@ -59,6 +60,7 @@ class AppRoutes {
   static const String varadanandScreen = '/VaradanandScreen';
   static const String audiosScreen = '/AudiosScreen';
   static const String profileScreen = '/ProfileScreen';
+  static const String splashScreen = '/SplashScreen';
 
   ///Appa
   static const String appaJeevanpatScreen = '/AppaJeevanpatScreen';
@@ -136,6 +138,8 @@ class AppRoutes {
         return MaterialPageRoute(builder: (context) => AudiosScreen());
       case profileScreen:
         return MaterialPageRoute(builder: (context) => ProfileScreen());
+      case splashScreen:
+        return MaterialPageRoute(builder: (context) => SplashScreen());
 
       ///Dada
       case dadaJeevanpatScreen:

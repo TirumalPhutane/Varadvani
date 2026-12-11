@@ -63,6 +63,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
       backgroundColor: context.theme.cardColor,
       appBar: AppBar(
         backgroundColor: context.theme.cardColor,
+        surfaceTintColor: Colors.transparent,
         leading: Align(
           alignment: Alignment.centerLeft,
           child: Padding(
