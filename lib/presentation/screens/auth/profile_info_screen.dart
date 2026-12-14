@@ -100,7 +100,7 @@ class _ProfileInfoScreenState extends ConsumerState<ProfileInfoScreen> {
         if (next.data!.success) {
           Navigator.pushNamedAndRemoveUntil(
             context,
-            AppRoutes.mainScreen,
+            AppRoutes.signInScreen,
             (_) => false,
           );
         }
