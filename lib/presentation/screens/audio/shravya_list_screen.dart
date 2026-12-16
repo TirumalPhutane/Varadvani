@@ -87,15 +87,22 @@ class _ShravyaListScreenState extends ConsumerState<ShravyaListScreen> {
   Widget buildCard(AudioEntity audio) {
     final playerState = ref.watch(audioPlayerProvider);
     final shravyaListState = ref.watch(getShravyaListProvider);
-    //final isCurrentAudio = playerState.currentAudio?.file == audio.file;
     final isCurrentlyPlaying =
         playerState.currentAudio?.file == audio.file && playerState.isPlaying;
 
     return GestureDetector(
       onTap: () async {
-        ref
-            .read(audioPlayerProvider.notifier)
-            .playAudio(audio, shravyaListState.data!.data.reversed.toList());
+        final notifier = ref.read(audioPlayerProvider.notifier);
+        final state = ref.read(audioPlayerProvider);
+        final isCurrent = state.currentAudio?.file == audio.file;
+
+        if (isCurrent) {
+          notifier.togglePlayPause();
+        } else {
+          final list = shravyaListState.data?.data;
+          if (list == null) return;
+          notifier.playAudio(audio, list.reversed.toList());
+        }
       },
       child: Container(
         width: double.infinity,

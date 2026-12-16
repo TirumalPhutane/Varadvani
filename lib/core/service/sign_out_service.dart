@@ -7,6 +7,7 @@ import 'package:varadvani/presentation/providers/auth/sign_in_provider.dart';
 import 'package:varadvani/presentation/providers/auth/sign_up_provider.dart';
 import 'package:varadvani/presentation/providers/profile/get_profile_provider.dart';
 import 'package:varadvani/presentation/providers/profile/update_profile_provider.dart';
+import 'package:varadvani/presentation/screens/home/profile_screen.dart';
 
 class SignOutService {
   final Ref _ref;
@@ -22,6 +23,7 @@ class SignOutService {
     _ref.invalidate(signUpProvider);
     _ref.invalidate(getProfileProvider);
     _ref.invalidate(updateProfileProvider);
+    _ref.invalidate(uploadedProfileImageProvider);
 
     if (context.mounted) {
       Navigator.pushNamedAndRemoveUntil(

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:varadvani/core/extensions/extension.dart';
+import 'package:varadvani/core/service/app_info.dart';
 import 'package:varadvani/l10n/app_localizations.dart';
 import 'package:varadvani/core/routes/app_routes.dart';
 import 'package:varadvani/theme/color_code.dart';
@@ -10,6 +11,7 @@ class MainDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final version = 'Version ${AppInfo.version}';
     final List<Map<String, dynamic>> drawerItems = [
       {
         'icon': SvgPicture.asset(
@@ -209,6 +211,18 @@ class MainDrawer extends StatelessWidget {
                       thickness: 0.5,
                       color: context.colors.onSurface.withValues(alpha: 0.2),
                     ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Text(
+                  version,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontFamily: 'Mukta',
+                    color: context.colors.onSurface.withValues(alpha: 0.5),
+                    letterSpacing: 0,
                   ),
                 ),
               ),

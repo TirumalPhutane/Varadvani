@@ -10,14 +10,12 @@ import 'package:flutter_svg/svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:varadvani/core/extensions/extension.dart';
-import 'package:varadvani/core/network/dio_client.dart';
 import 'package:varadvani/core/resources/params/profile/update_profile_params.dart';
 import 'package:varadvani/core/routes/app_routes.dart';
 import 'package:varadvani/core/service/sign_out_service.dart';
 import 'package:varadvani/core/service/storage_service.dart';
 import 'package:varadvani/domain/entities/auth/user_entity.dart';
 import 'package:varadvani/l10n/app_localizations.dart';
-import 'package:varadvani/presentation/providers/auth/sign_in_provider.dart';
 import 'package:varadvani/presentation/providers/auth/sign_out_provider.dart';
 import 'package:varadvani/presentation/providers/profile/delete_profile_provider.dart';
 import 'package:varadvani/presentation/providers/profile/get_profile_provider.dart';
@@ -32,6 +30,7 @@ import 'package:varadvani/presentation/widgets/widget_helper.dart';
 import 'package:varadvani/theme/color_code.dart';
 
 final textFieldVisibilityProvider = StateProvider<bool>((ref) => false);
+final uploadedProfileImageProvider = StateProvider<File?>((ref) => null);
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -55,6 +54,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool isLoading = true;
   UserEntity? _latestUser;
   String? _profileImageUrl;
+  File? _pendingImage;
 
   @override
   void initState() {
@@ -130,17 +130,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         );
   }
 
-  void signOut(WidgetRef ref) {
-    ref.invalidate(signInProvider);
-    ref.invalidate(getProfileProvider);
-    ref.invalidate(updateProfileProvider);
-    // invalidate any other providers that hold user data
-
-    // Clear storage and token
-    ref.read(storageServiceProvider).clearTokens();
-    ref.read(dioClientProvider).clearAuthToken();
-  }
-
   Future<File> compressImage(File file) async {
     final tempDir = await getTemporaryDirectory();
     final targetPath =
@@ -181,6 +170,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
 
     File finalFile = await compressImage(imageFile);
+    if (!mounted) return;
+    _pendingImage = finalFile;
+
     MultipartFile file = await MultipartFile.fromFile(finalFile.path);
     ref
         .read(updateProfileImageProvider.notifier)
@@ -218,7 +210,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       }
       if (next.data != null && previous?.isLoading == true) {
         LoaderDialog.hide(context);
-        SnackbarHelper.show(context: context, message: next.data!.message);
+        SnackbarHelper.show(
+          context: context,
+          message: context.l10n.profile_updated,
+        );
 
         _latestUser = next.data!.data.user;
         _controllersInitialized = false;
@@ -250,7 +245,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         SnackbarHelper.show(context: context, message: message);
       }
       if (next.data != null) {
-        SnackbarHelper.show(context: context, message: next.data!.message);
+        SnackbarHelper.show(context: context, message: context.l10n.logged_out);
         await ref.read(signOutServiceProvider).signOut(context);
       }
     });
@@ -285,14 +280,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       if (next.isLoading) {
         LoaderDialog.show(
           context,
-          message:
-              'Updating image', //AppLocalizations.of(context)!.deleting_account,
+          message: AppLocalizations.of(context)!.updating_image,
         );
       }
       if (next.error != null) {
         if (previous?.isLoading == true) {
           LoaderDialog.hide(context);
         }
+        _pendingImage = null;
         final message = next.validationErrors.isNotEmpty
             ? next.validationErrors.join('\n')
             : next.error!;
@@ -300,11 +295,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       }
       if (next.data != null && previous?.isLoading == true) {
         LoaderDialog.hide(context);
-        SnackbarHelper.show(context: context, message: next.data!.message);
+        SnackbarHelper.show(
+          context: context,
+          message: context.l10n.profile_image_uploaded,
+        );
 
-        setState(() {
-          _profileImageUrl = next.data!.data.imageUrl;
-        });
+        if (_pendingImage != null) {
+          ref.read(uploadedProfileImageProvider.notifier).state = _pendingImage;
+          _pendingImage = null;
+        }
       }
     });
 
@@ -331,18 +330,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           children: [
                             Stack(
                               children: [
-                                CircleAvatar(
-                                  radius: 40,
-                                  backgroundImage:
-                                      (_profileImageUrl != null &&
-                                          _profileImageUrl!.isNotEmpty)
-                                      ? NetworkImage(_profileImageUrl!)
-                                            as ImageProvider
-                                      : const AssetImage(
-                                          'assets/image/dasganu.jpeg',
-                                        ),
-                                  backgroundColor: Colors.transparent,
-                                ),
+                                _buildAvatar(isDark),
                                 Positioned(
                                   bottom: 0,
                                   right: 0,
@@ -689,5 +677,33 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
             ],
           );
+  }
+
+  Widget _buildAvatar(bool isDark) {
+    final uploaded = ref.watch(uploadedProfileImageProvider);
+    final hasUrl = _profileImageUrl != null && _profileImageUrl!.isNotEmpty;
+    final hasImage = uploaded != null || hasUrl;
+
+    return CircleAvatar(
+      radius: 40,
+      backgroundColor: isDark
+          ? Color(ColorCode.cardDark)
+          : Color(ColorCode.gray),
+      backgroundImage: uploaded != null
+          ? FileImage(uploaded)
+          : (hasUrl ? NetworkImage(_profileImageUrl!) : null),
+      child: hasImage
+          ? null
+          : SvgPicture.asset(
+              width: 35,
+              'assets/svg/profile_fill.svg',
+              colorFilter: ColorFilter.mode(
+                isDark
+                    ? Color(ColorCode.lightGray)
+                    : Color(ColorCode.darkGray).withValues(alpha: 0.6),
+                BlendMode.srcIn,
+              ),
+            ),
+    );
   }
 }

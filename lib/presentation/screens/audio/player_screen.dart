@@ -409,8 +409,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
                   } else {
                     SnackbarHelper.show(
                       context: context,
-                      message:
-                          'You\'re already at the first audio in the playlist.',
+                      message: context.l10n.first_audio_in_playlist,
                     );
                   }
                 },
@@ -451,8 +450,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
                   } else {
                     SnackbarHelper.show(
                       context: context,
-                      message:
-                          'You\'ve reached the last audio in the playlist.',
+                      message: context.l10n.last_audio_in_playlist,
                     );
                   }
                 },

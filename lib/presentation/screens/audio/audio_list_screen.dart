@@ -77,15 +77,20 @@ class _AudioListScreenState extends ConsumerState<AudioListScreen> {
 
   Widget buildCard(AudioEntity audio) {
     final playerState = ref.watch(audioPlayerProvider);
-    //final isCurrentAudio = playerState.currentAudio?.file == audio.file;
     final isCurrentlyPlaying =
         playerState.currentAudio?.file == audio.file && playerState.isPlaying;
 
     return GestureDetector(
-      onTap: () async {
-        ref
-            .read(audioPlayerProvider.notifier)
-            .playAudio(audio, widget.items.reversed.toList());
+      onTap: () {
+        final notifier = ref.read(audioPlayerProvider.notifier);
+        final state = ref.read(audioPlayerProvider);
+        final isCurrent = state.currentAudio?.file == audio.file;
+
+        if (isCurrent) {
+          notifier.togglePlayPause();
+        } else {
+          notifier.playAudio(audio, widget.items.reversed.toList());
+        }
       },
       child: Container(
         width: double.infinity,

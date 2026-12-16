@@ -450,5 +450,45 @@
     "menu" : "Menu",
     "@menu": {
         "description" : "Menu label"
+    },
+    "updating_image": "Updating image",
+    "@updating_image": {
+        "description": "Status message shown while an image is being updated or uploaded"
+    },
+    "first_audio_in_playlist": "You're already at the first audio in the playlist.",
+    "@first_audio_in_playlist": {
+        "description": "Message shown when the user is at the beginning of an audio playlist"
+    },
+    "last_audio_in_playlist": "You've reached the last audio in the playlist.",
+    "@last_audio_in_playlist": {
+        "description": "Message shown when the user reaches the end of an audio playlist"
+    },
+    "signed_in": "Signed in successfully.",
+    "@signed_in": {
+        "description": "Success message after user signs in"
+    },
+    "account_created": "Account created successfully.",
+    "@account_created": {
+        "description": "Success message after a new account is created"
+    },
+    "passwords_do_not_match": "Passwords do not match. Please try again.",
+    "@passwords_do_not_match": {
+        "description": "Validation error when password and confirmation password do not match"
+    },
+    "password_changed": "Password changed successfully.",
+    "@password_changed": {
+        "description": "Success message after password change"
+    },
+    "profile_updated": "Profile updated successfully.",
+    "@profile_updated": {
+        "description": "Success message after user profile details are updated"
+    },
+    "logged_out": "Logged out successfully.",
+    "@logged_out": {
+        "description": "Success message after user logs out of the application"
+    },
+    "profile_image_uploaded": "Profile image uploaded successfully.",
+    "@profile_image_uploaded": {
+        "description": "Success message after uploading a new profile image"
     }
 }

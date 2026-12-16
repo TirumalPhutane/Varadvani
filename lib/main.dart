@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:varadvani/core/constants/app_constants.dart';
+import 'package:varadvani/core/service/app_info.dart';
 import 'package:varadvani/l10n/app_localizations.dart';
 import 'package:varadvani/localization/locale_manager.dart';
 import 'package:varadvani/core/routes/app_routes.dart';
@@ -18,6 +19,7 @@ void main() async {
   await Hive.initFlutter();
   await Hive.openBox(AppConstants.authBox);
   await Hive.openBox(AppConstants.settingsBox);
+  await AppInfo.load();
 
   await JustAudioBackground.init(
     androidNotificationChannelId: 'com.santkavidasganu.varadvani.channel.audio',

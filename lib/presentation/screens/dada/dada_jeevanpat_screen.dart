@@ -4,48 +4,73 @@ import 'package:varadvani/presentation/widgets/custom_app_bar.dart';
 import 'package:varadvani/presentation/widgets/flippable_card.dart';
 import 'package:varadvani/presentation/widgets/widget_helper.dart';
 
-class DadaJeevanpatScreen extends StatelessWidget {
+class DadaJeevanpatScreen extends StatefulWidget {
   const DadaJeevanpatScreen({super.key});
+
+  @override
+  State<DadaJeevanpatScreen> createState() => _DadaJeevanpatScreenState();
+}
+
+class _DadaJeevanpatScreenState extends State<DadaJeevanpatScreen> {
+  static const _dottedLine = AssetImage('assets/image/dotted_line.png');
+  bool _ready = false;
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    precacheImage(_dottedLine, context).whenComplete(() {
+      if (mounted) setState(() => _ready = true);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(title: 'पू. दादांचा जीवनपट'),
-      body: SingleChildScrollView(
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.only(
-              right: 20,
-              left: 20,
-              top: 10,
-              bottom: 20,
-            ),
-            child: Column(
-              spacing: 20,
-              children: [
-                WidgetHelper.buildStartText(),
-                Padding(
-                  padding: const EdgeInsets.only(left: 12),
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    physics: NeverScrollableScrollPhysics(),
-                    itemCount: timeline.length,
-                    itemBuilder: (context, index) {
-                      final item = timeline[index];
-                      final isLeft = index % 2 == 0;
-                      final isLast = index == timeline.length - 1;
+      body: !_ready
+          ? Center(child: WidgetHelper.buildLoader())
+          : SingleChildScrollView(
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.only(
+                    right: 20,
+                    left: 20,
+                    top: 10,
+                    bottom: 20,
+                  ),
+                  child: Column(
+                    spacing: 20,
+                    children: [
+                      WidgetHelper.buildStartText(),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 12),
+                        child: ListView.builder(
+                          shrinkWrap: true,
+                          physics: NeverScrollableScrollPhysics(),
+                          itemCount: timeline.length,
+                          itemBuilder: (context, index) {
+                            final item = timeline[index];
+                            final isLeft = index % 2 == 0;
+                            final isLast = index == timeline.length - 1;
 
-                      return isLeft
-                          ? _buildJeevanpatCardLeft(context, item, isLast)
-                          : _buildJeevanpatCardRight(context, item, isLast);
-                    },
+                            return isLeft
+                                ? _buildJeevanpatCardLeft(context, item, isLast)
+                                : _buildJeevanpatCardRight(
+                                    context,
+                                    item,
+                                    isLast,
+                                  );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
-        ),
-      ),
     );
   }
 
@@ -66,41 +91,39 @@ class DadaJeevanpatScreen extends StatelessWidget {
                 alignment: Alignment.center,
                 transform: Matrix4.identity()
                   ..scaleByDouble(-1.0, 1.0, 1.0, 1.0),
-                child: Image.asset('assets/image/dotted_line.png'),
+                child: const Image(image: _dottedLine),
               ),
             ),
           )
         else
-          SizedBox(
-            width: Image.asset('assets/image/dotted_line.png').width ?? 50,
-          ),
+          const SizedBox(width: 50),
         FlippableCard(item: item, isRight: true),
       ],
     );
   }
-}
 
-Widget _buildJeevanpatCardLeft(
-  BuildContext context,
-  TimelineItem item,
-  bool isLast,
-) {
-  return Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      FlippableCard(item: item, isRight: false),
-      if (!isLast)
-        Padding(
-          padding: const EdgeInsets.only(top: 50),
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            child: Image.asset('assets/image/dotted_line.png'),
-          ),
-        )
-      else
-        const SizedBox(width: 50),
-    ],
-  );
+  Widget _buildJeevanpatCardLeft(
+    BuildContext context,
+    TimelineItem item,
+    bool isLast,
+  ) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FlippableCard(item: item, isRight: false),
+        if (!isLast)
+          Padding(
+            padding: const EdgeInsets.only(top: 50),
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: const Image(image: _dottedLine),
+            ),
+          )
+        else
+          const SizedBox(width: 50),
+      ],
+    );
+  }
 }
 
 List<TimelineItem> timeline = [

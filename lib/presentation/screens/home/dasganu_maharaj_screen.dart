@@ -20,60 +20,87 @@ class _DasganuMaharajScreenState extends State<DasganuMaharajScreen> {
     {'title': 'उत्तरार्ध', 'route': AppRoutes.uttarardhaScreen},
     {'title': 'ग्रंथसंपदा', 'route': AppRoutes.dadaGranthSampadaScreen},
   ];
+  static const _dasganuImage = AssetImage('assets/image/dasganu2.jpg');
+  bool _ready = false;
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return; // run only once
+    _started = true;
+    precacheImage(_dasganuImage, context).whenComplete(() {
+      if (mounted) setState(() => _ready = true);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.only(
-          right: 20,
-          left: 20,
-          top: 10,
-          bottom: 20,
-        ),
-        child: Column(
-          spacing: 15,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            WidgetHelper.buildStartText(),
-            Align(
-              alignment: Alignment.center,
-              child: Text(
-                'आधुनिक महिपती संतकवी श्री दासगणू महाराज',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontFamily: 'Mukta_medium',
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0,
-                  color: context.colors.onSurface,
-                ),
+    return !_ready
+        ? Center(child: WidgetHelper.buildLoader())
+        : SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.only(
+                right: 20,
+                left: 20,
+                top: 10,
+                bottom: 20,
+              ),
+              child: Column(
+                spacing: 15,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  WidgetHelper.buildStartText(),
+                  Align(
+                    alignment: Alignment.center,
+                    child: Text(
+                      'आधुनिक महिपती संतकवी श्री दासगणू महाराज',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontFamily: 'Mukta_medium',
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 0,
+                        color: context.colors.onSurface,
+                      ),
+                    ),
+                  ),
+                  WidgetHelper.buildCard(
+                    ClipRRect(
+                      borderRadius: BorderRadius.only(
+                        topRight: Radius.circular(13),
+                        bottomLeft: Radius.circular(13),
+                        bottomRight: Radius.circular(13),
+                      ),
+                      child: AspectRatio(
+                        aspectRatio: 3 / 4,
+                        child: Image(
+                          image: _dasganuImage,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          frameBuilder:
+                              (context, child, frame, wasSynchronouslyLoaded) {
+                                if (wasSynchronouslyLoaded) return child;
+                                return AnimatedOpacity(
+                                  opacity: frame == null ? 0 : 1,
+                                  duration: const Duration(milliseconds: 300),
+                                  child: child,
+                                );
+                              },
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(),
+                  Column(
+                    spacing: 15,
+                    children: options.map((option) {
+                      return _buildListItem(option['title'], option['route']);
+                    }).toList(),
+                  ),
+                ],
               ),
             ),
-            WidgetHelper.buildCard(
-              ClipRRect(
-                borderRadius: BorderRadius.only(
-                  topRight: Radius.circular(13),
-                  bottomLeft: Radius.circular(13),
-                  bottomRight: Radius.circular(13),
-                ),
-                child: Image.asset(
-                  //height: 400,
-                  'assets/image/dasganu2.jpg',
-                  //fit: BoxFit.contain,
-                ),
-              ),
-            ),
-            SizedBox(),
-            Column(
-              spacing: 15,
-              children: options.map((option) {
-                return _buildListItem(option['title'], option['route']);
-              }).toList(),
-            ),
-          ],
-        ),
-      ),
-    );
+          );
   }
 
   Widget _buildListItem(String option, String routeName) {

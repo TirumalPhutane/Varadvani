@@ -95,7 +95,10 @@ class _ProfileInfoScreenState extends ConsumerState<ProfileInfoScreen> {
         LoaderDialog.hide(context);
       }
       if (next.data != null && previous?.isLoading == true) {
-        SnackbarHelper.show(context: context, message: next.data!.message);
+        SnackbarHelper.show(
+          context: context,
+          message: context.l10n.account_created,
+        );
         LoaderDialog.hide(context);
         if (next.data!.success) {
           Navigator.pushNamedAndRemoveUntil(

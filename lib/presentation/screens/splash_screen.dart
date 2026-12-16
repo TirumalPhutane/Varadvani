@@ -115,34 +115,37 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     final size = MediaQuery.of(context).size;
     final photoSize = math.min(size.width * 0.58, 260.0);
 
-    return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              orange.withValues(alpha: 0.10),
-              Theme.of(context).scaffoldBackgroundColor,
-              Theme.of(context).scaffoldBackgroundColor,
-            ],
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        body: Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                orange.withValues(alpha: 0.10),
+                Theme.of(context).scaffoldBackgroundColor,
+                Theme.of(context).scaffoldBackgroundColor,
+              ],
+            ),
           ),
-        ),
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 28),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _buildPhoto(photoSize, orange),
-                  const SizedBox(height: 32),
-                  _buildDivider(orange),
-                  const SizedBox(height: 24),
-                  for (int i = 0; i < _lines.length; i++) _buildLine(i),
-                ],
+          child: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildPhoto(photoSize, orange),
+                    const SizedBox(height: 32),
+                    _buildDivider(orange),
+                    const SizedBox(height: 24),
+                    for (int i = 0; i < _lines.length; i++) _buildLine(i),
+                  ],
+                ),
               ),
             ),
           ),

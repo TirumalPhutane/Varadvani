@@ -343,4 +343,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menu => 'Menu';
+
+  @override
+  String get updating_image => 'Updating image';
+
+  @override
+  String get first_audio_in_playlist => 'You\'re already at the first audio in the playlist.';
+
+  @override
+  String get last_audio_in_playlist => 'You\'ve reached the last audio in the playlist.';
+
+  @override
+  String get signed_in => 'Signed in successfully.';
+
+  @override
+  String get account_created => 'Account created successfully.';
+
+  @override
+  String get passwords_do_not_match => 'Passwords do not match. Please try again.';
+
+  @override
+  String get password_changed => 'Password changed successfully.';
+
+  @override
+  String get profile_updated => 'Profile updated successfully.';
+
+  @override
+  String get logged_out => 'Logged out successfully.';
+
+  @override
+  String get profile_image_uploaded => 'Profile image uploaded successfully.';
 }

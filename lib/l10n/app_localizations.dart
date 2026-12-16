@@ -766,6 +766,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Menu'**
   String get menu;
+
+  /// Status message shown while an image is being updated or uploaded
+  ///
+  /// In en, this message translates to:
+  /// **'Updating image'**
+  String get updating_image;
+
+  /// Message shown when the user is at the beginning of an audio playlist
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re already at the first audio in the playlist.'**
+  String get first_audio_in_playlist;
+
+  /// Message shown when the user reaches the end of an audio playlist
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached the last audio in the playlist.'**
+  String get last_audio_in_playlist;
+
+  /// Success message after user signs in
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in successfully.'**
+  String get signed_in;
+
+  /// Success message after a new account is created
+  ///
+  /// In en, this message translates to:
+  /// **'Account created successfully.'**
+  String get account_created;
+
+  /// Validation error when password and confirmation password do not match
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match. Please try again.'**
+  String get passwords_do_not_match;
+
+  /// Success message after password change
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed successfully.'**
+  String get password_changed;
+
+  /// Success message after user profile details are updated
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated successfully.'**
+  String get profile_updated;
+
+  /// Success message after user logs out of the application
+  ///
+  /// In en, this message translates to:
+  /// **'Logged out successfully.'**
+  String get logged_out;
+
+  /// Success message after uploading a new profile image
+  ///
+  /// In en, this message translates to:
+  /// **'Profile image uploaded successfully.'**
+  String get profile_image_uploaded;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

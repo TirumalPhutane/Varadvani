@@ -81,8 +81,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     if (password != confirmPassword) {
       SnackbarHelper.show(
         context: context,
-        message:
-            'Passwords are not matching.', //AppLocalizations.of(context)!.password_validation,
+        message: AppLocalizations.of(context)!.passwords_do_not_match,
       );
       return false;
     }
@@ -124,7 +123,10 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
         LoaderDialog.hide(context);
       }
       if (next.data != null && previous?.isLoading == true) {
-        SnackbarHelper.show(context: context, message: next.data!.message);
+        SnackbarHelper.show(
+          context: context,
+          message: context.l10n.password_changed,
+        );
         LoaderDialog.hide(context);
         if (next.data!.success) {
           Navigator.pushNamedAndRemoveUntil(
