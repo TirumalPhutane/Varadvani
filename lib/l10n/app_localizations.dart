@@ -826,6 +826,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile image uploaded successfully.'**
   String get profile_image_uploaded;
+
+  /// Button or action label to retry a failed operation
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// Network error message prompting user to verify connectivity and retry
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Please check your network and try again.'**
+  String get no_internet;
+
+  /// Error message when a network or server request times out
+  ///
+  /// In en, this message translates to:
+  /// **'The request timed out. Please try again.'**
+  String get request_timed_out;
+
+  /// Generic fallback error message for unexpected failures
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get something_went_wrong;
+
+  /// Short network error message when device has no internet access
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get no_internet_connection;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

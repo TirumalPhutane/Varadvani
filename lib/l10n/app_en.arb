@@ -490,5 +490,25 @@
     "profile_image_uploaded": "Profile image uploaded successfully.",
     "@profile_image_uploaded": {
         "description": "Success message after uploading a new profile image"
+    },
+    "retry": "Retry",
+    "@retry": {
+        "description": "Button or action label to retry a failed operation"
+    },
+    "no_internet": "No internet connection. Please check your network and try again.",
+    "@no_internet": {
+        "description": "Network error message prompting user to verify connectivity and retry"
+    },
+    "request_timed_out": "The request timed out. Please try again.",
+    "@request_timed_out": {
+        "description": "Error message when a network or server request times out"
+    },
+    "something_went_wrong": "Something went wrong",
+    "@something_went_wrong": {
+        "description": "Generic fallback error message for unexpected failures"
+    },
+    "no_internet_connection": "No internet connection",
+    "@no_internet_connection": {
+        "description": "Short network error message when device has no internet access"
     }
 }

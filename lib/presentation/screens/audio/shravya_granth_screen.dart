@@ -8,6 +8,7 @@ import 'package:varadvani/l10n/app_localizations.dart';
 import 'package:varadvani/presentation/providers/audio/get_shravya_provider.dart';
 import 'package:varadvani/presentation/widgets/custom_app_bar.dart';
 import 'package:varadvani/presentation/widgets/mini_player_bar.dart';
+import 'package:varadvani/presentation/widgets/retry_view.dart';
 import 'package:varadvani/presentation/widgets/widget_helper.dart';
 import 'package:varadvani/theme/color_code.dart';
 
@@ -34,14 +35,27 @@ class _ShravyaGranthScreenState extends ConsumerState<ShravyaGranthScreen> {
   Widget build(BuildContext context) {
     final shravyaGranthState = ref.watch(getShravyaProvider);
 
+    final showLoader =
+        shravyaGranthState.isLoading ||
+        (shravyaGranthState.data == null && shravyaGranthState.error == null);
+    final showRetry = !showLoader && shravyaGranthState.data == null;
+
     return Scaffold(
       appBar: CustomAppBar(title: context.l10n.audio_books),
       body: Column(
         children: [
           Expanded(
-            child:
-                shravyaGranthState.isLoading || shravyaGranthState.data == null
+            child: showLoader
                 ? Center(child: WidgetHelper.buildLoader())
+                : showRetry
+                ? RetryView(
+                    message:
+                        shravyaGranthState.error ??
+                        context.l10n.something_went_wrong,
+                    onRetry: () => ref
+                        .read(getShravyaProvider.notifier)
+                        .getShravyaGranth(),
+                  )
                 : Padding(
                     padding: const EdgeInsets.only(
                       left: 20,

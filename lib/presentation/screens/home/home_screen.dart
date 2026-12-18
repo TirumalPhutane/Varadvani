@@ -8,6 +8,7 @@ import 'package:varadvani/core/extensions/extension.dart';
 import 'package:varadvani/core/helper/guide_ids.dart';
 import 'package:varadvani/core/helper/helper.dart';
 import 'package:varadvani/presentation/providers/home/get_quote_provider.dart';
+import 'package:varadvani/presentation/widgets/retry_view.dart';
 import 'package:varadvani/presentation/widgets/widget_helper.dart';
 import 'package:varadvani/core/routes/app_routes.dart';
 import 'package:varadvani/theme/color_code.dart';
@@ -60,8 +61,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     first = firstValue;
     rest = restValue;
 
-    return quoteState.isLoading
+    final showLoader = quoteState.isLoading;
+    final showRetry =
+        !showLoader && quoteState.data == null && quoteState.error != null;
+
+    return showLoader
         ? Center(child: WidgetHelper.buildLoader())
+        : showRetry
+        ? RetryView(
+            message: quoteState.error ?? context.l10n.something_went_wrong,
+            onRetry: () => ref
+                .read(getQuoteProvider.notifier)
+                .getQuote(
+                  DateFormat('EEEE').format(DateTime.now()).toLowerCase(),
+                ),
+          )
         : SingleChildScrollView(
             child: Column(
               spacing: 15,

@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:varadvani/core/constants/api_constants.dart';
 import 'package:varadvani/core/error/failures.dart';
+import 'package:varadvani/core/extensions/extension.dart';
 import 'package:varadvani/core/network/log_interceptor.dart';
 import 'package:varadvani/core/routes/app_routes.dart';
 import 'package:varadvani/core/service/storage_service.dart';
@@ -112,9 +115,12 @@ class DioClient {
       }
       return authResponse;
     } on DioException catch (e) {
-      clearAuthToken();
-      _storageService.clearTokens();
-      _navigateToSignIn();
+      final serverRejected = e.response != null;
+      if (serverRejected) {
+        clearAuthToken();
+        _storageService.clearTokens();
+        _navigateToSignIn();
+      }
       throw Exception(e.message);
     }
   }
@@ -149,10 +155,30 @@ class DioClient {
   }
 
   Map<String, dynamic> _parseError(DioException e) {
+    final context = navigatorKey.currentState!.context;
+    final noInternet = context.l10n.no_internet;
+
+    final isOffline =
+        e.type == DioExceptionType.connectionError ||
+        e.error is SocketException;
+    if (isOffline) {
+      return {'message': noInternet, 'errors': <String>[]};
+    }
+
+    final isTimeout =
+        e.type == DioExceptionType.connectionTimeout ||
+        e.type == DioExceptionType.sendTimeout ||
+        e.type == DioExceptionType.receiveTimeout;
+    if (isTimeout) {
+      return {'message': context.l10n.request_timed_out, 'errors': <String>[]};
+    }
+
     final data = e.response?.data;
-    final msg = data?['message'] ?? e.message ?? 'Something went wrong.';
+    final map = data is Map ? data : null;
+    final msg =
+        map?['message'] ?? e.message ?? context.l10n.something_went_wrong;
     final errors =
-        (data?['errors'] as List?)?.map((e) => e.toString()).toList() ?? [];
+        (map?['errors'] as List?)?.map((e) => e.toString()).toList() ?? [];
     return {'message': msg, 'errors': errors};
   }
 

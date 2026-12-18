@@ -373,4 +373,19 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get profile_image_uploaded => 'प्रोफाइल प्रतिमा यशस्वीरित्या अपलोड केली गेली.';
+
+  @override
+  String get retry => 'पुन्हा प्रयत्न करा';
+
+  @override
+  String get no_internet => 'इंटरनेट कनेक्शन नाही. कृपया तुमचे नेटवर्क तपासा आणि पुन्हा प्रयत्न करा.';
+
+  @override
+  String get request_timed_out => 'विनंतीचा कालावधी संपला. कृपया पुन्हा प्रयत्न करा.';
+
+  @override
+  String get something_went_wrong => 'काहीतरी चूक झाली';
+
+  @override
+  String get no_internet_connection => 'इंटरनेट कनेक्शन नाही';
 }

@@ -17,6 +17,7 @@ import 'package:varadvani/core/service/storage_service.dart';
 import 'package:varadvani/domain/entities/auth/user_entity.dart';
 import 'package:varadvani/l10n/app_localizations.dart';
 import 'package:varadvani/presentation/providers/auth/sign_out_provider.dart';
+import 'package:varadvani/presentation/providers/network/internet_provider.dart';
 import 'package:varadvani/presentation/providers/profile/delete_profile_provider.dart';
 import 'package:varadvani/presentation/providers/profile/get_profile_provider.dart';
 import 'package:varadvani/presentation/providers/profile/update_profile_image_provider.dart';
@@ -24,6 +25,7 @@ import 'package:varadvani/presentation/providers/profile/update_profile_provider
 import 'package:varadvani/presentation/widgets/comman_bottom_sheet.dart';
 import 'package:varadvani/presentation/widgets/custom_button.dart';
 import 'package:varadvani/presentation/widgets/loader_dialog.dart';
+import 'package:varadvani/presentation/widgets/retry_view.dart';
 import 'package:varadvani/presentation/widgets/snackbar_helper.dart';
 import 'package:varadvani/presentation/widgets/text_fields/custom_text_field.dart';
 import 'package:varadvani/presentation/widgets/widget_helper.dart';
@@ -307,9 +309,28 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       }
     });
 
-    return profileState.isLoading ||
-            (profileState.data == null && profileState.error == null)
+    ref.listen<AsyncValue<bool>>(internetProvider, (previous, next) {
+      final wasOffline = previous?.value == false;
+      final isOnline = next.value == true;
+      final failed = ref.read(getProfileProvider).error != null;
+
+      if (wasOffline && isOnline && failed) {
+        ref.read(getProfileProvider.notifier).getProfile();
+      }
+    });
+
+    final showLoader =
+        profileState.isLoading ||
+        (profileState.data == null && profileState.error == null);
+    final showRetry = !showLoader && profileState.data == null;
+
+    return showLoader
         ? Center(child: WidgetHelper.buildLoader())
+        : showRetry
+        ? RetryView(
+            message: profileState.error ?? context.l10n.something_went_wrong,
+            onRetry: () => ref.read(getProfileProvider.notifier).getProfile(),
+          )
         : Stack(
             children: [
               GestureDetector(

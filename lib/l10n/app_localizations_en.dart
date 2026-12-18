@@ -373,4 +373,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profile_image_uploaded => 'Profile image uploaded successfully.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get no_internet => 'No internet connection. Please check your network and try again.';
+
+  @override
+  String get request_timed_out => 'The request timed out. Please try again.';
+
+  @override
+  String get something_went_wrong => 'Something went wrong';
+
+  @override
+  String get no_internet_connection => 'No internet connection';
 }

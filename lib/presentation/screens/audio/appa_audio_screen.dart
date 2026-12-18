@@ -5,6 +5,7 @@ import 'package:varadvani/core/extensions/extension.dart';
 import 'package:varadvani/core/routes/app_routes.dart';
 import 'package:varadvani/data/data_sources/local/local_datasource.dart';
 import 'package:varadvani/presentation/providers/audio/get_audios_provider.dart';
+import 'package:varadvani/presentation/widgets/retry_view.dart';
 import 'package:varadvani/presentation/widgets/widget_helper.dart';
 
 class AppaAudioScreen extends ConsumerStatefulWidget {
@@ -31,8 +32,19 @@ class _AppaAudioScreenState extends ConsumerState<AppaAudioScreen> {
   Widget build(BuildContext context) {
     final audiosState = ref.watch(getAudiosProvider);
 
-    return audiosState.isLoading
+    final showLoader =
+        audiosState.isLoading ||
+        (audiosState.data == null && audiosState.error == null);
+    final showRetry = !showLoader && audiosState.data == null;
+
+    return showLoader
         ? Center(child: WidgetHelper.buildLoader())
+        : showRetry
+        ? RetryView(
+            message: audiosState.error ?? context.l10n.something_went_wrong,
+            onRetry: () =>
+                ref.read(getAudiosProvider.notifier).getAudios('Appa'),
+          )
         : audiosState.data!.data.isEmpty
         ? Center(
             child: Text(

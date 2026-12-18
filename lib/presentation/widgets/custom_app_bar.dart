@@ -40,6 +40,9 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: isShowLeading!
           ? Builder(
               builder: (context) => InkWell(
+                splashColor: Colors.transparent,
+                highlightColor: Colors.transparent,
+                hoverColor: Colors.transparent,
                 onTap: () {
                   Scaffold.of(context).openDrawer();
                 },
